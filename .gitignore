@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local datasets and generated model checkpoints
+/data/
+/datasets/
+checkpoints/
+*.ckpt
