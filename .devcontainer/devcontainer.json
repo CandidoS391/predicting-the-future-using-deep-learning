@@ -1,6 +1,11 @@
 {
   "name": "Predicting the Future Using Deep Learning",
   "image": "mcr.microsoft.com/devcontainers/python:3.14-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/git-lfs:1": {
+      "autoPull": false
+    }
+  },
   "postCreateCommand": "python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt",
   "customizations": {
     "vscode": {
