@@ -58,11 +58,6 @@ This project is currently in its initial development phase. Additional documenta
 
 Solid arrows show the development workflow supported by the current repository. The unit testing step is ready for future test cases. The dashed arrow shows planned reuse of versioned Python modules in Kaggle Notebooks.
 
-```mermaid
-flowchart TD
-    Codespaces["GitHub Codespaces with VS Code"] -->|Develop| Modules["Reusable Python modules in src/"]
-    Modules -->|Verify behavior| Tests["Unit testing with pytest in tests/"]
-    Tests -->|Commit and push changes| GitHub["GitHub version control"]
-    GitHub -->|Open the repository| Codespaces
-    GitHub -.->|Reuse versioned modules| Kaggle["Kaggle Notebooks (planned)"]
-```
+# Authorship
+This project is created by Candido Seneriches IV with the help of Codex
+- [LinkedIn](https://www.linkedin.com/feed/)
