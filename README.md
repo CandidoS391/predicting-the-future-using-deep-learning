@@ -35,10 +35,13 @@ This project is currently in its initial development phase. Additional documenta
 ├── .devcontainer/
 │   └── devcontainer.json
 ├── .gitignore
+├── AGENTS.md
 ├── README.md
 ├── requirements.txt
 ├── notebooks/
 │   ├── .gitkeep
+│   └── README.md
+├── report/
 │   └── README.md
 ├── src/
 │   ├── README.md
@@ -50,13 +53,13 @@ This project is currently in its initial development phase. Additional documenta
 ```
 
 - `.devcontainer/` configures the Python environment and VS Code extensions for Codespaces.
-- `src/` holds reusable Python modules, starting with the preprocessing scaffold. [Module documentation](src/README.md)
-- `tests/` holds the pytest scaffold for future unit tests. [Testing instructions](tests/README.md)
+- `src/` holds reusable Python modules, including sliding-window preprocessing. [Module documentation](src/README.md)
+- `tests/` holds pytest unit tests for sliding-window preprocessing. [Testing instructions](tests/README.md)
 - `notebooks/` is reserved for exploratory work and experiments. [Notebook plans](notebooks/README.md)
 
 ## Development Workflow
 
-Solid arrows show the development workflow supported by the current repository. The unit testing step is ready for future test cases. The dashed arrow shows planned reuse of versioned Python modules in Kaggle Notebooks.
+Develop reusable Python modules in GitHub Codespaces, verify them with pytest, and track changes in GitHub. The preprocessing tests use synthetic data. Kaggle Notebooks are planned for experiments that reuse versioned Python modules.
 
 # Authorship
 This project is created by Candido Seneriches IV with the help of Codex
