@@ -21,6 +21,42 @@ print(targets.tolist())  # [30, 40]
 PY
 ```
 
+## Split and normalize before windowing
+
+`chronological_split` takes observations in time order and returns contiguous training, validation, and test partitions. The default proportions are 70%, 15%, and 15%. Each must be positive, and they must sum to 1. Training and validation counts are rounded down, and the test set gets the remaining observations. Every partition must contain at least one observation.
+
+Fit `TimeSeriesNormalizer` on the training partition only. Reuse it for validation and test data with the same features in the same order.
+
+- `method="minmax"` applies `(x - min) / (max - min)` per feature using the training range. Future values can fall outside `[0, 1]`.
+- `method="standard"` applies `(x - mean) / std` per feature using the training mean and population standard deviation.
+- Both methods use a divisor of 1 for constant training features. Training values for those features map to zero, and future values remain reversible. Both preserve the input shape and return floating-point arrays.
+
+Run this example from the repository root.
+
+```sh
+.venv/bin/python - <<'PY'
+from src.preprocessing import (
+    TimeSeriesNormalizer,
+    chronological_split,
+    create_sequences,
+)
+
+data = [[value] for value in range(12)]
+train, validation, test = chronological_split(data, 0.5, 0.25, 0.25)
+normalizer = TimeSeriesNormalizer(train, method="minmax")
+train_scaled, validation_scaled, test_scaled = (
+    normalizer.transform(partition) for partition in (train, validation, test)
+)
+
+X_train, y_train = create_sequences(train_scaled, sequence_length=2)
+X_validation, y_validation = create_sequences(validation_scaled, sequence_length=2)
+X_test, y_test = create_sequences(test_scaled, sequence_length=2)
+print(normalizer.inverse_transform(y_test).tolist())  # [[11.0]]
+PY
+```
+
+Creating windows separately keeps each window and its target inside one partition. Choose a window length shorter than every partition you plan to window.
+
 ## Run unit tests
 
 Run the preprocessing tests from the repository root.
