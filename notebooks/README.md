@@ -2,7 +2,13 @@
 
 The [electricity demand notebook](01_exploratory_data_analysis.ipynb) explores Artur Trindade's [UCI dataset 321](https://doi.org/10.24432/C58C86) (2015, CC BY 4.0). It checks the full grid for data-quality issues, then uses the training split for activity screening, temporal profiles, lag correlations, frequency analysis and cross-client comparisons.
 
-In Codespaces, select the repository's `.venv` kernel and run all cells in order. The first run downloads the raw ZIP (about 249 MiB) into Git-ignored `data/`. Later runs verify the cached ZIP and parse it in chunks. To execute and save outputs from the repository root, run
+Candidate targets and history lengths are provisional. Model training and evaluation in Kaggle Notebooks remain planned.
+
+## Run in GitHub Codespaces
+
+Open the notebook in VS Code, select the repository's `.venv` kernel and choose **Run All**. The first run downloads the raw ZIP (about 249 MiB) into Git-ignored `data/`. Later runs verify the cached ZIP and parse it in chunks.
+
+To execute the notebook and save its outputs from the repository root, run
 
 ```sh
 .venv/bin/python - <<'PY'
@@ -17,4 +23,29 @@ nbformat.write(notebook, path)
 PY
 ```
 
-Candidate targets and history lengths are provisional. Model training and evaluation in Kaggle Notebooks remain planned.
+## Run in Kaggle Notebooks
+
+1. Download [the EDA notebook](01_exploratory_data_analysis.ipynb) from GitHub using **Download raw file**.
+2. Create a [Kaggle Notebook](https://www.kaggle.com/code), choose **File → Import Notebook**, and upload the `.ipynb` file.
+3. Use **Add Input** to upload `src/data_loader.py` and `src/preprocessing.py` together as a private Kaggle dataset. Keep the files together in one folder. Use the same repository revision as the notebook.
+4. Enable **Internet** in the [session options](https://www.kaggle.com/docs/notebooks) for the UCI download. A CPU session is sufficient for this analysis.
+5. In the Kaggle copy, replace the beginning of the first code cell through `sys.path.insert(0, str(root))` with the block below. This replaces the Codespaces check and copies the modules from the read-only input into a writable location so the loader can cache the ZIP.
+
+   ```python
+   from pathlib import Path
+   import shutil
+   import sys
+
+   source = next(Path("/kaggle/input").rglob("data_loader.py")).parent
+   root = Path("/kaggle/temp/electricity")
+   (root / "src").mkdir(parents=True, exist_ok=True)
+   (root / "src" / "__init__.py").touch()
+   for name in ("data_loader.py", "preprocessing.py"):
+       shutil.copyfile(source / name, root / "src" / name)
+   sys.path.insert(0, str(root))
+   ```
+
+6. Keep the imports starting at `import numpy as np` and the call to `load_electricity()`. Replace the Codespaces version print with `print("Kaggle · Python", sys.version.split()[0])`.
+7. Choose **Run All**. The first cell should report 140,256 rows and 370 clients. Use **Save Version** to keep the notebook and its outputs.
+
+The raw ZIP is cached under `/kaggle/temp/electricity/data/` for the session. A fresh session downloads it again. Edits in Kaggle stay in that copy until you bring them back to the repository.
