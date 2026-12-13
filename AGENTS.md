@@ -121,16 +121,25 @@ Never claim that tests passed or experiments succeeded unless they were actually
 
 ### Commit Messages
 
-Commit messages should be concise, descriptive, and written in the imperative mood.
+Commit messages should be concise, descriptive, and written in the imperative mood. More specifically, they should be written based on the [Conventional Commits handboox](https://www.conventionalcommits.org/en/v1.0.0/). For instance
+
+```
+<type>(<optional scope>): <description>
+
+[optional body]
+
+[optional footer(s)]
+```
 
 Examples:
 
-- `Implement sliding window preprocessing`
-- `Add unit tests for sequence generation`
-- `Refactor recurrent neural network implementation`
-- `Update repository documentation`
-- `Fix tensor dimension mismatch`
-- `Configure Git LFS persistence`
+- `feat(preprocessing): implement sliding window algorithm`
+- `test(preprocessing): add unit tests for sequence generation`
+- `refactor(rnn): improve recurrent neural network implementation`
+- `docs: update repository documentation`
+- `fix: resolve tensor dimension mismatch`
+- `build(devcontainer): configure Git LFS persistence`
+
 
 Avoid vague commit messages such as `Update files`, `Changes`, or `Fix stuff`.
 
