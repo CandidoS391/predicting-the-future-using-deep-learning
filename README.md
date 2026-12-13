@@ -2,7 +2,7 @@
 
 ## Overview
 
-This project explores the application of deep learning to time-series forecasting and sequential data modeling. The primary focus is on recurrent neural networks (RNNs) and long short-term memory networks (LSTMs), investigating their ability to learn temporal dependencies and predict future observations from historical data.
+This project explores the application of deep learning to time-series forecasting and sequential data modeling. The primary focus is on recurrent neural networks (RNNs) and long short-term memory networks (LSTMs), investigating their ability to learn temporal dependencies and predict future observations from historical data; in this case using the UCI 2011-2014 Electricity Load Diagrams dataset, we attempt to forecast future electricity consumption with observations made in the dataset, as well as through recurrent neural network (RNN) and long short-term memory netowrk (LSTM) architecture.
 
 The repository serves as a personal experimentation environment for developing a deeper understanding of recurrent architectures, their mathematical foundations, and their practical applications.
 
@@ -67,3 +67,9 @@ Develop reusable Python modules in GitHub Codespaces, verify them with pytest, a
 # Authorship
 This project is created by Candido Seneriches IV with the help of Codex
 - [LinkedIn](https://www.linkedin.com/feed/)
+
+## References
+
+### Datasets
+
+- Trindade, A. (2015). [ElectricityLoadDiagrams20112014](https://doi.org/10.24432/C58C86) [Dataset]. UCI Machine Learning Repository. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
