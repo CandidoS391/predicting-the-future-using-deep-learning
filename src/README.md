@@ -7,6 +7,12 @@ This package holds reusable Python code for time-series forecasting. Keep shared
 
 For `N` observations and window length `L`, the function produces `N - L` samples and requires `1 <= L < N`. A one-dimensional series returns windows of shape `(N - L, L)` and targets of shape `(N - L,)`. Input shaped `(N, F)` preserves the feature axis, yielding windows of shape `(N - L, L, F)` and targets of shape `(N - L, F)`. For RNN or LSTM inputs that require a feature axis, pass univariate data as `(N, 1)`.
 
+## Load electricity demand
+
+`from src.data_loader import load_electricity` exposes the loader for [UCI dataset 321](https://archive.ics.uci.edu/dataset/321/electricityloaddiagrams20112014). Call `load_electricity()` to cache the official ZIP in Git-ignored `data/electricity.zip`. UCI provides an archive without a tabular API URL. The loader checks its SHA-256 digest and streams the text member through Pandas in 4,096-row chunks. A changed upstream release requires reviewing the digest and schema.
+
+The resulting DataFrame contains 140,256 quarter-hour rows and 370 client columns of float32 kW readings (about 198 MiB of values). Its index preserves Portuguese local interval-end labels. The loader preserves zeros, including possible inactivity periods. See the [EDA notebook](../notebooks/01_exploratory_data_analysis.ipynb) for clock-change handling and training-only analysis.
+
 ## Run a preprocessing example
 
 From the repository root, use the project virtual environment to import the module and call the function.

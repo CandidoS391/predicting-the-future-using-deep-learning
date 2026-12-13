@@ -40,22 +40,25 @@ This project is currently in its initial development phase. Additional documenta
 ├── requirements.txt
 ├── notebooks/
 │   ├── .gitkeep
+│   ├── 01_exploratory_data_analysis.ipynb
 │   └── README.md
 ├── report/
 │   └── README.md
 ├── src/
 │   ├── README.md
 │   ├── __init__.py
+│   ├── data_loader.py
 │   └── preprocessing.py
 └── tests/
     ├── README.md
+    ├── test_data_loader.py
     └── test_preprocessing.py
 ```
 
 - `.devcontainer/` configures the Python environment and VS Code extensions for Codespaces.
-- `src/` holds reusable Python modules, including sliding-window preprocessing. [Module documentation](src/README.md)
-- `tests/` holds pytest unit tests for sliding-window preprocessing. [Testing instructions](tests/README.md)
-- `notebooks/` is reserved for exploratory work and experiments. [Notebook plans](notebooks/README.md)
+- `src/` contains the UCI electricity loader and time-series preprocessing utilities. [Module documentation](src/README.md)
+- `tests/` covers retrieval, parsing, caching and preprocessing. [Testing instructions](tests/README.md)
+- `notebooks/` contains an initial analysis of UCI electricity demand, candidate targets and input sequence lengths. [Notebook instructions](notebooks/README.md)
 
 ## Development Workflow
 
