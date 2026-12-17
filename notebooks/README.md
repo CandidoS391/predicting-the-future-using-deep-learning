@@ -6,11 +6,13 @@ Candidate targets and history lengths are provisional. Model training and evalua
 
 The [baseline notebook](02_baseline_forecasting.ipynb) forecasts MT_331 one quarter-hour ahead. It uses the default 70/15/15 split, fits standardization on training data and builds 96-slot histories separately within validation and test. All methods score the same interval ends after the first 96 slots of each partition. Earlier observed readings become available as time advances. Validation MAE selects the moving average width from 2, 4, 8, 16 and 96 slots. The final test comparison includes errors in original units and a plot of the first 48 forecast hours.
 
+The [vanilla RNN notebook](03_rnn_forecasting.ipynb) performs eight Adam updates on the first 256 training windows (batch size 32, seed 42). It uses one tanh layer with 16 hidden units and a linear output. Its 20,942 validation targets match notebook 02 from 2013-10-20 17:00 through 2014-05-26 20:15. Metrics check the pipeline only. The RNN never scores the test partition.
+
 ## Run in GitHub Codespaces
 
-Open either notebook in VS Code, select the repository's `.venv` kernel and choose **Run All**. The first run downloads the raw ZIP (about 249 MiB) into Git-ignored `data/`. Later runs verify the cached ZIP and parse it in chunks.
+Install requirements with `.venv/bin/python -m pip install -r requirements.txt` from the repository root. Open the chosen notebook in VS Code, select the repository's `.venv` kernel and choose **Run All**. The first run downloads the raw ZIP (about 249 MiB) into Git-ignored `data/`. Later runs verify the cached ZIP and parse it in chunks.
 
-To execute the baseline notebook and save its outputs from the repository root, run the following command. Substitute `01_exploratory_data_analysis.ipynb` for the EDA run.
+To execute the baseline notebook and save its outputs from the repository root, run the following command. Substitute `03_rnn_forecasting.ipynb` for the RNN smoke test or `01_exploratory_data_analysis.ipynb` for the EDA run.
 
 ```sh
 .venv/bin/python - <<'PY'
@@ -24,6 +26,13 @@ NotebookClient(notebook, timeout=300).execute()
 nbformat.write(notebook, path)
 PY
 ```
+
+## Run the RNN smoke test in Kaggle Notebooks
+
+1. Import `03_rnn_forecasting.ipynb` and attach a single project copy as a private input. Preserve the `src/` directory with its Python files, including `__init__.py`, from the same revision. Exclude the virtual environment and data cache.
+2. Use the Kaggle environment's PyTorch installation. The repository requirements pin a CPU wheel for Codespaces. The notebook selects CUDA when available and otherwise runs on CPU.
+3. Enable Internet for the checksum-verified UCI download and run all cells. The notebook discovers the package under `/kaggle/input` and caches the ZIP under `/kaggle/working/data`. Exclude the archive from any published outputs.
+4. Check the training count and validation timestamps above. Device and package differences can affect numeric results. Only the Codespaces CPU run has been verified end to end.
 
 ## Run the EDA in Kaggle Notebooks
 
