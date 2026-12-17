@@ -41,24 +41,29 @@ This project is currently in its initial development phase. Additional documenta
 ├── notebooks/
 │   ├── .gitkeep
 │   ├── 01_exploratory_data_analysis.ipynb
+│   ├── 02_baseline_forecasting.ipynb
 │   └── README.md
 ├── report/
 │   └── README.md
 ├── src/
 │   ├── README.md
 │   ├── __init__.py
+│   ├── baselines.py
 │   ├── data_loader.py
+│   ├── evaluation.py
 │   └── preprocessing.py
 └── tests/
     ├── README.md
+    ├── test_baselines.py
     ├── test_data_loader.py
+    ├── test_evaluation.py
     └── test_preprocessing.py
 ```
 
 - `.devcontainer/` configures the Python environment and VS Code extensions for Codespaces.
-- `src/` contains the UCI electricity loader and time-series preprocessing utilities. [Module documentation](src/README.md)
-- `tests/` covers retrieval, parsing, caching and preprocessing. [Testing instructions](tests/README.md)
-- `notebooks/` contains an initial analysis of UCI electricity demand, candidate targets and input sequence lengths. [Notebook instructions](notebooks/README.md)
+- `src/` contains the UCI electricity loader, preprocessing utilities, forecasting baselines and error metrics. [Module documentation](src/README.md)
+- `tests/` covers retrieval, parsing, caching, preprocessing, forecasts and error metrics. [Testing instructions](tests/README.md)
+- `notebooks/` contains an initial analysis of UCI electricity demand, candidate targets and input sequence lengths. It also includes a [one-step baseline comparison for MT_331](notebooks/02_baseline_forecasting.ipynb). [Notebook instructions](notebooks/README.md)
 
 ## Development Workflow
 
