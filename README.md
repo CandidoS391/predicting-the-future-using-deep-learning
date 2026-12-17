@@ -24,9 +24,13 @@ The repository serves as a personal experimentation environment for developing a
 
 The repository's dev container configures Python 3.14, a `.venv` environment, and VS Code extensions for development in GitHub Codespaces. Kaggle Notebooks are planned for future experiments.
 
+For an existing Codespace, install the project requirements from the repository root with `.venv/bin/python -m pip install -r requirements.txt`. This selects the CPU build of PyTorch. For Kaggle, use the [notebook instructions](notebooks/README.md) to retain its accelerator support.
+
 ## Project Status
 
 This project is currently in its initial development phase. Additional documentation, implementations, datasets, and experimental results will be introduced as the project progresses.
+
+The [vanilla RNN notebook](notebooks/03_rnn_forecasting.ipynb) runs a small training and validation check on MT_331 with 96 quarter-hour observations per window. Full training, model selection and RNN test evaluation remain pending.
 
 ## Repository Structure
 
@@ -42,6 +46,7 @@ This project is currently in its initial development phase. Additional documenta
 │   ├── .gitkeep
 │   ├── 01_exploratory_data_analysis.ipynb
 │   ├── 02_baseline_forecasting.ipynb
+│   ├── 03_rnn_forecasting.ipynb
 │   └── README.md
 ├── report/
 │   └── README.md
@@ -50,19 +55,25 @@ This project is currently in its initial development phase. Additional documenta
 │   ├── __init__.py
 │   ├── baselines.py
 │   ├── data_loader.py
+│   ├── dataset.py
 │   ├── evaluation.py
-│   └── preprocessing.py
+│   ├── preprocessing.py
+│   ├── rnn.py
+│   └── training.py
 └── tests/
     ├── README.md
     ├── test_baselines.py
     ├── test_data_loader.py
+    ├── test_dataset.py
     ├── test_evaluation.py
-    └── test_preprocessing.py
+    ├── test_preprocessing.py
+    ├── test_rnn.py
+    └── test_training.py
 ```
 
 - `.devcontainer/` configures the Python environment and VS Code extensions for Codespaces.
-- `src/` contains the UCI electricity loader, preprocessing utilities, forecasting baselines and error metrics. [Module documentation](src/README.md)
-- `tests/` covers retrieval, parsing, caching, preprocessing, forecasts and error metrics. [Testing instructions](tests/README.md)
+- `src/` contains the UCI electricity loader, preprocessing utilities, forecasting baselines, error metrics and a PyTorch RNN pipeline. [Module documentation](src/README.md)
+- `tests/` covers retrieval, parsing, caching, preprocessing, forecasts, error metrics and RNN training and validation. [Testing instructions](tests/README.md)
 - `notebooks/` contains an initial analysis of UCI electricity demand, candidate targets and input sequence lengths. It also includes a [one-step baseline comparison for MT_331](notebooks/02_baseline_forecasting.ipynb). [Notebook instructions](notebooks/README.md)
 
 ## Development Workflow

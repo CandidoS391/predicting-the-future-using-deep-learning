@@ -5,3 +5,7 @@ scikit-learn
 pytest
 ipykernel
 nbclient
+
+# CPU build for the Codespaces virtual environment
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu
