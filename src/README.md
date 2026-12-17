@@ -73,6 +73,15 @@ Pass the windows from `create_sequences` to `src.baselines`. Each function retur
 
 Use `mae`, `mse` and `rmse` from `src.evaluation` on finite arrays with identical shapes. They compare by position and average across samples and features. Check timestamp alignment first and reverse any scaling before scoring. For power readings, MAE and RMSE are in kW and MSE is in kW².
 
+## Train and validate a vanilla RNN
+
+- `dataset.SlidingWindowDataset(data, sequence_length)` accepts one scaled partition of shape `(N,)` or `(N, F)`. It stores a single float32 tensor and returns views of shape `(L, F)` and `(F,)` for each of the `N - L` examples. Treat the views as read-only. Storage for the dataset scales with `N × F`. A DataLoader assembles only the current batch of windows.
+- `rnn.VanillaRNN` accepts `(batch, L, input_size)`. Configure `hidden_size`, `num_layers` and `nonlinearity` for the recurrent layers. Each window starts with zero hidden state. A linear layer maps the last layer's final state to `(batch, output_size)`. Set both feature counts to F when predicting every input feature.
+- `training.train_one_epoch(model, loader, optimizer)` returns the mean squared error across all target elements, including the last partial batch. Move the model to the desired device before constructing the optimizer.
+- `training.validate(model, loader)` switches to evaluation mode and disables gradients. It returns MSE and two CPU tensors containing predictions and targets in loader order. Keep validation ordered with `shuffle=False` and `drop_last=False`.
+
+The [RNN notebook](../notebooks/03_rnn_forecasting.ipynb) fits the existing normalizer on training data, constructs separate training and validation datasets, and restores predictions to kW before scoring. The training loss is in standardized units.
+
 ## Run unit tests
 
 Run the preprocessing tests from the repository root.
