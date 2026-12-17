@@ -4,11 +4,13 @@ The [electricity demand notebook](01_exploratory_data_analysis.ipynb) explores A
 
 Candidate targets and history lengths are provisional. Model training and evaluation in Kaggle Notebooks remain planned.
 
+The [baseline notebook](02_baseline_forecasting.ipynb) forecasts MT_331 one quarter-hour ahead. It uses the default 70/15/15 split, fits standardization on training data and builds 96-slot histories separately within validation and test. All methods score the same interval ends after the first 96 slots of each partition. Earlier observed readings become available as time advances. Validation MAE selects the moving average width from 2, 4, 8, 16 and 96 slots. The final test comparison includes errors in original units and a plot of the first 48 forecast hours.
+
 ## Run in GitHub Codespaces
 
-Open the notebook in VS Code, select the repository's `.venv` kernel and choose **Run All**. The first run downloads the raw ZIP (about 249 MiB) into Git-ignored `data/`. Later runs verify the cached ZIP and parse it in chunks.
+Open either notebook in VS Code, select the repository's `.venv` kernel and choose **Run All**. The first run downloads the raw ZIP (about 249 MiB) into Git-ignored `data/`. Later runs verify the cached ZIP and parse it in chunks.
 
-To execute the notebook and save its outputs from the repository root, run
+To execute the baseline notebook and save its outputs from the repository root, run the following command. Substitute `01_exploratory_data_analysis.ipynb` for the EDA run.
 
 ```sh
 .venv/bin/python - <<'PY'
@@ -16,14 +18,14 @@ from pathlib import Path
 import nbformat
 from nbclient import NotebookClient
 
-path = Path("notebooks/01_exploratory_data_analysis.ipynb")
+path = Path("notebooks/02_baseline_forecasting.ipynb")
 notebook = nbformat.read(path, as_version=4)
 NotebookClient(notebook, timeout=300).execute()
 nbformat.write(notebook, path)
 PY
 ```
 
-## Run in Kaggle Notebooks
+## Run the EDA in Kaggle Notebooks
 
 1. Download [the EDA notebook](01_exploratory_data_analysis.ipynb) from GitHub using **Download raw file**.
 2. Create a [Kaggle Notebook](https://www.kaggle.com/code), choose **File → Import Notebook**, and upload the `.ipynb` file.
