@@ -4,8 +4,39 @@ Use pytest to check the behavior of reusable modules in `src/`. `test_preprocess
 
 `test_data_loader.py` uses a synthetic ZIP and mocked downloads to check locale-specific parsing, client order, grid integrity, cache reuse, corruption recovery, and failed checksums. The tests run offline.
 
+`test_baselines.py` checks next-step alignment, daily and custom lags, trailing averages, feature axes and invalid histories. `test_evaluation.py` checks hand-calculated errors, unsigned inputs, perfect predictions and rejection of mismatched shapes and nonfinite values.
+
 Run the suite from the repository root using the project virtual environment.
 
 ```sh
 .venv/bin/python -m pytest
+```
+
+## Run individual tests
+
+From the repository root, choose one command to run all tests in a single file.
+
+```sh
+.venv/bin/python -m pytest tests/test_data_loader.py
+.venv/bin/python -m pytest tests/test_preprocessing.py
+.venv/bin/python -m pytest tests/test_baselines.py
+.venv/bin/python -m pytest tests/test_evaluation.py
+```
+
+To run one test function, append `::` and its name to the file path.
+
+```sh
+.venv/bin/python -m pytest tests/test_preprocessing.py::test_univariate_windows_and_targets
+```
+
+For a parameterized function, this runs every case. To select one case, first list the test IDs without running the tests.
+
+```sh
+.venv/bin/python -m pytest --collect-only -q tests/test_baselines.py
+```
+
+Copy the full ID, including the bracketed case, and quote it so the shell passes it unchanged.
+
+```sh
+.venv/bin/python -m pytest 'tests/test_baselines.py::test_invalid_history_length[0-moving_average]'
 ```
