@@ -63,6 +63,16 @@ PY
 
 Creating windows separately keeps each window and its target inside one partition. Choose a window length shorter than every partition you plan to window.
 
+## Forecast and evaluate one step ahead
+
+Pass the windows from `create_sequences` to `src.baselines`. Each function returns an array matching the target shape, either `(N,)` or `(N, F)` for N forecasts and F features.
+
+- `persistence(windows)` repeats the latest observation.
+- `moving_average(windows, window_size)` averages the specified number of trailing observations per feature.
+- `seasonal_persistence(windows, lag=96)` repeats the observation one day earlier on the quarter-hour grid. Both lag and averaging width must fit the history.
+
+Use `mae`, `mse` and `rmse` from `src.evaluation` on finite arrays with identical shapes. They compare by position and average across samples and features. Check timestamp alignment first and reverse any scaling before scoring. For power readings, MAE and RMSE are in kW and MSE is in kW².
+
 ## Run unit tests
 
 Run the preprocessing tests from the repository root.
