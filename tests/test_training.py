@@ -6,7 +6,7 @@ from torch.utils.data import DataLoader
 
 from src.dataset import SlidingWindowDataset
 from src.rnn import VanillaRNN
-from src.training import train_one_epoch, validate
+from src.training import fit, load_best_checkpoint, train_one_epoch, validate
 
 
 def test_train_then_validate():
@@ -55,3 +55,59 @@ def test_nonfinite_loss():
     batch = (torch.zeros(1, 2, 1), torch.full((1, 1), float("nan")))
     with pytest.raises(FloatingPointError):
         validate(model, [batch])
+
+
+def test_fit_restores_earlier_minimum(tmp_path):
+    """Fit toward 2 while validation favors the first update to 1."""
+    model = torch.nn.Linear(1, 1, bias=False)
+    torch.nn.init.zeros_(model.weight)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.25)
+    x = torch.ones(1, 1)
+    path = tmp_path / "checkpoints" / "best.pt"
+    history = fit(
+        model, [(x, 2 * x)], [(x, x)], optimizer, epochs=3, checkpoint_path=path
+    )
+    assert [row["epoch"] for row in history] == [1, 2, 3]
+    assert [row["train_loss"] for row in history] == [4, 1, 0.25]
+    assert [row["val_loss"] for row in history] == [0, 0.25, 0.5625]
+    assert model.weight.item() == 1.75
+    selected = load_best_checkpoint(model, path)
+    assert selected == history[0]
+    assert not model.training
+    assert validate(model, [(x, x)])[0] == 0
+
+
+def test_fit_keeps_first_tie(tmp_path):
+    model = VanillaRNN(hidden_size=2)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0)
+    loader = DataLoader(SlidingWindowDataset([1, 2, 3], 2))
+    path = tmp_path / "best.pt"
+    history = fit(model, loader, loader, optimizer, epochs=2, checkpoint_path=path)
+    assert history[0]["val_loss"] == history[1]["val_loss"]
+    assert load_best_checkpoint(model, path)["epoch"] == 1
+
+
+@pytest.mark.parametrize("limit, expected", [(None, 20), (0.5, 0.5)])
+def test_fit_clips_before_optimizer_step(tmp_path, limit, expected):
+    model = torch.nn.Linear(1, 1, bias=False)
+    torch.nn.init.zeros_(model.weight)
+    optimizer = torch.optim.SGD(model.parameters(), lr=1)
+    x = torch.ones(1, 1)
+    fit(model, [(x, 10 * x)], [(x, x)], optimizer, epochs=1,
+        checkpoint_path=tmp_path / "best.pt", max_grad_norm=limit)
+    assert model.weight.item() == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("epochs", [0, -1, True, 1.5])
+def test_invalid_epochs(tmp_path, epochs):
+    with pytest.raises(ValueError, match="epochs"):
+        fit(VanillaRNN(), [], [], None, epochs=epochs,
+            checkpoint_path=tmp_path / "best.pt")
+
+
+@pytest.mark.parametrize("limit", [0, -1, True, float("nan"), float("inf")])
+def test_invalid_clip_limit(limit):
+    model = VanillaRNN()
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    with pytest.raises(ValueError, match="max_grad_norm"):
+        train_one_epoch(model, [], optimizer, max_grad_norm=limit)
