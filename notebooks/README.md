@@ -6,7 +6,11 @@ Candidate targets and history lengths are provisional. Model training and evalua
 
 The [baseline notebook](02_baseline_forecasting.ipynb) forecasts MT_331 one quarter-hour ahead. It uses the default 70/15/15 split, fits standardization on training data and builds 96-slot histories separately within validation and test. All methods score the same interval ends after the first 96 slots of each partition. Earlier observed readings become available as time advances. Validation MAE selects the moving average width from 2, 4, 8, 16 and 96 slots. The final test comparison includes errors in original units and a plot of the first 48 forecast hours.
 
-The [vanilla RNN notebook](03_rnn_forecasting.ipynb) performs eight Adam updates on the first 256 training windows (batch size 32, seed 42). It uses one tanh layer with 16 hidden units and a linear output. Its 20,942 validation targets match notebook 02 from 2013-10-20 17:00 through 2014-05-26 20:15. Metrics check the pipeline only. The RNN never scores the test partition.
+The [vanilla RNN notebook](03_rnn_forecasting.ipynb) defaults to three smoke epochs on the first 256 training windows (batch size 32, 24 Adam updates total). It uses one tanh layer with 16 hidden units and a linear output. Its 20,942 validation targets match notebook 02 from 2013-10-20 17:00 through 2014-05-26 20:15. The RNN never scores the test partition.
+
+Set `preset` in the configuration cell before running the notebook. Keep `"smoke"` for Codespaces. Its validation errors check the pipeline only. The optional `"full"` preset uses all 98,083 training windows for 20 epochs with batches of 128 and is intended for a future Kaggle run. Neither loader shuffles. Seed 42 initializes Python, NumPy and PyTorch. The default learning rate is 0.001 and the global gradient norm limit is 1.0. Set `max_grad_norm = None` to disable clipping.
+
+Both curves show standardized MSE. The notebook reloads the lowest-validation-loss weights, verifies the loss and target alignment, then reports validation MAE and RMSE in kW and MSE in kW². Checkpoints use `checkpoints/MT_331_rnn_<preset>_<seed>.pt` under the repository root or Kaggle's writable working directory. Repeating a preset and seed replaces that file. Keep checkpoints local and exclude them from published outputs.
 
 ## Run in GitHub Codespaces
 

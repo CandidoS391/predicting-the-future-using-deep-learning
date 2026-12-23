@@ -77,8 +77,24 @@ Use `mae`, `mse` and `rmse` from `src.evaluation` on finite arrays with identica
 
 - `dataset.SlidingWindowDataset(data, sequence_length)` accepts one scaled partition of shape `(N,)` or `(N, F)`. It stores a single float32 tensor and returns views of shape `(L, F)` and `(F,)` for each of the `N - L` examples. Treat the views as read-only. Storage for the dataset scales with `N × F`. A DataLoader assembles only the current batch of windows.
 - `rnn.VanillaRNN` accepts `(batch, L, input_size)`. Configure `hidden_size`, `num_layers` and `nonlinearity` for the recurrent layers. Each window starts with zero hidden state. A linear layer maps the last layer's final state to `(batch, output_size)`. Set both feature counts to F when predicting every input feature.
-- `training.train_one_epoch(model, loader, optimizer)` returns the mean squared error across all target elements, including the last partial batch. Move the model to the desired device before constructing the optimizer.
+- `training.train_one_epoch(model, loader, optimizer, max_grad_norm=None)` returns the mean squared error across all target elements, including the last partial batch. Move the model to the desired device before constructing the optimizer.
 - `training.validate(model, loader)` switches to evaluation mode and disables gradients. It returns MSE and two CPU tensors containing predictions and targets in loader order. Keep validation ordered with `shuffle=False` and `drop_last=False`.
+
+Pass a positive finite `max_grad_norm` to clip the global L2 gradient norm between backpropagation and each optimizer step. The default leaves gradients unchanged.
+
+For multiple epochs, supply re-iterable loaders and a dedicated path per experiment.
+
+```python
+from src.training import fit, load_best_checkpoint, validate
+
+path = "checkpoints/rnn_example.pt"
+history = fit(model, train_loader, val_loader, optimizer, epochs=3,
+              checkpoint_path=path, max_grad_norm=1.0)
+selected = load_best_checkpoint(model, path)
+loss, predictions, targets = validate(model, val_loader)
+```
+
+Each history row records `epoch` (starting at 1), `train_loss` and `val_loss`. Training MSE reflects updates throughout the epoch. Validation MSE uses the weights at epoch end. A strictly lower validation loss replaces the checkpoint, retaining the earliest tie. Each new run starts its own comparison and overwrites the specified file on the first epoch. The checkpoint contains model weights and the selected history row. It omits optimizer state. Load it into a matching model for evaluation. The helper returns the selected row.
 
 The [RNN notebook](../notebooks/03_rnn_forecasting.ipynb) fits the existing normalizer on training data, constructs separate training and validation datasets, and restores predictions to kW before scoring. The training loss is in standardized units.
 
