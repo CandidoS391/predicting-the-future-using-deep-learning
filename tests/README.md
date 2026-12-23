@@ -4,9 +4,9 @@ Use pytest to check the behavior of reusable modules in `src/`. `test_preprocess
 
 `test_data_loader.py` uses a synthetic ZIP and mocked downloads to check locale-specific parsing, client order, grid integrity, cache reuse, corruption recovery, and failed checksums. The tests run offline.
 
-`test_baselines.py` checks next-step alignment, daily and custom lags, trailing averages, feature axes and invalid histories. `test_evaluation.py` checks hand-calculated errors, unsigned inputs, perfect predictions and rejection of mismatched shapes and nonfinite values.
+`test_baselines.py` checks next-step alignment, daily and custom lags, trailing averages, feature axes and invalid histories. `test_evaluation.py` checks hand-calculated errors, unsigned inputs, perfect predictions and rejection of mismatched shapes and nonfinite values. Alignment cases cover unequal histories, repeated lengths, invalid timestamps and partitions with at most one eligible target.
 
-`test_dataset.py` compares lazy windows with `create_sequences` and checks storage sharing, boundaries and validation alignment. `test_rnn.py` verifies the regression head, batch independence and tensor shapes. `test_training.py` checks CPU updates, validation without gradients, partial batches, invalid losses, epoch history, checkpoint restoration, tied validation losses and optional gradient clipping. These tests require PyTorch and use synthetic inputs.
+`test_dataset.py` compares lazy windows with `create_sequences` and checks storage sharing, boundaries and validation alignment across 4-, 96- and 672-slot histories and all three conventional baselines. `test_rnn.py` verifies the regression head, batch independence and tensor shapes. `test_training.py` checks CPU updates, validation without gradients, partial batches, invalid losses, epoch history, checkpoint restoration, tied validation losses and optional gradient clipping. These tests require PyTorch and use synthetic inputs.
 
 Run the suite from the repository root using the project virtual environment.
 

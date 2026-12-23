@@ -73,6 +73,12 @@ Pass the windows from `create_sequences` to `src.baselines`. Each function retur
 
 Use `mae`, `mse` and `rmse` from `src.evaluation` on finite arrays with identical shapes. They compare by position and average across samples and features. Check timestamp alignment first and reverse any scaling before scoring. For power readings, MAE and RMSE are in kW and MSE is in kW².
 
+## Align one-step forecasts with different history lengths
+
+Call `aligned_window_indices(validation_index, history_lengths)` from `src.evaluation` with strictly increasing labels from one partition on the original regular grid. Include all required histories, including the 96 slots needed for daily persistence. The function returns the common target labels and a dictionary of sample ranges keyed by history length.
+
+For N observations, maximum history H and model history L, sample i predicts observation i + L. Use `rows[L]` from the returned dictionary to select samples starting at H − L and ending at N − L − 1. This gives every model the same N − H targets, including the final reading. Apply these ranges to stride-one windows from the same partition before validation, using `Subset(dataset, rows[L])` for lazy windows or `windows[rows[L]]` for NumPy arrays. The first H observations remain available as input history.
+
 ## Train and validate a vanilla RNN
 
 - `dataset.SlidingWindowDataset(data, sequence_length)` accepts one scaled partition of shape `(N,)` or `(N, F)`. It stores a single float32 tensor and returns views of shape `(L, F)` and `(F,)` for each of the `N - L` examples. Treat the views as read-only. Storage for the dataset scales with `N × F`. A DataLoader assembles only the current batch of windows.

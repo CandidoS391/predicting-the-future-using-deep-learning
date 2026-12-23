@@ -30,7 +30,7 @@ For an existing Codespace, install the project requirements from the repository 
 
 This project is currently in its initial development phase. Additional documentation, implementations, datasets, and experimental results will be introduced as the project progresses.
 
-The [vanilla RNN notebook](notebooks/03_rnn_forecasting.ipynb) runs a small training and validation check on MT_331 with 96 quarter-hour observations per window. It plots training and validation losses and reloads the epoch with the lowest validation MSE. Full training and RNN test evaluation remain pending.
+The [vanilla RNN notebook](notebooks/03_rnn_forecasting.ipynb) runs a small training and validation check on MT_331 with 4, 96 and 672 quarter-hour observations per window. It recomputes all three conventional baselines on the same validation timestamps as the RNNs. It plots training and validation losses and reloads the epoch with the lowest validation MSE. Full training and RNN test evaluation remain pending.
 
 ## Repository Structure
 
