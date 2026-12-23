@@ -8,17 +8,21 @@ The [baseline notebook](02_baseline_forecasting.ipynb) forecasts MT_331 one quar
 
 The [vanilla RNN notebook](03_rnn_forecasting.ipynb) defaults to three smoke epochs on the first 256 training windows (batch size 32, 24 Adam updates per history). It uses one tanh layer with 16 hidden units and a linear output. The RNN notebook leaves the test partition unused.
 
-Set `sequence_lengths` to a subset of `(4, 96, 672)`. The longest selected history, including the daily baseline's 96 slots, determines the first validation target. The default comparison skips 672 validation readings and scores 20,366 interval ends from 2013-10-26 17:00 through 2014-05-26 20:15. Omitting 672 restores the validation period in notebook 02. Both checkpoint selection and final validation use the shared interval. Compare against the baseline rows recomputed in notebook 03, which retain the two-slot moving average selected in notebook 02.
+The [LSTM comparison](04_lstm_forecasting.ipynb) trains a fresh LSTM and vanilla RNN for each selected history. It runs independently of notebook 03 and requires no existing checkpoints. The defaults run six bounded fits, each with the same 16 hidden units, optimizer settings, seed, window order and number of updates. The LSTM has 1,233 trainable parameters and the RNN has 321. The comparison controls hidden width, so the models have different capacities.
+
+### Shared recurrent experiment settings
+
+Set `sequence_lengths` to a subset of `(4, 96, 672)`. The longest selected history, including the daily baseline's 96 slots, determines the first validation target. The default comparison skips 672 validation readings and scores 20,366 interval ends from 2013-10-26 17:00 through 2014-05-26 20:15. Omitting 672 restores the validation period in notebook 02. Both checkpoint selection and final validation use the shared interval. Compare against the baseline rows recomputed in each notebook, which retain the two-slot moving average selected in notebook 02.
 
 Set `preset` in the configuration cell before running the notebook. Keep `"smoke"` for Codespaces. Its validation errors check the pipeline only. The optional `"full"` preset uses all available training windows for each history for 20 epochs with batches of 128 and is intended for a future Kaggle run. Neither loader shuffles. Seed 42 initializes Python, NumPy and PyTorch. The default learning rate is 0.001 and the global gradient norm limit is 1.0. Set `max_grad_norm = None` to disable clipping.
 
-Both curves show standardized MSE. The notebook reloads the lowest-validation-loss weights, verifies the loss and target alignment, then reports validation MAE and RMSE in kW and MSE in kW². Checkpoints use `checkpoints/MT_331_rnn_<preset>_<seed>_L<length>_H<longest>.pt` under the repository root or Kaggle's writable working directory. Repeating the same configuration replaces that file. Keep checkpoints local and exclude them from published outputs.
+Both curves show standardized MSE. The notebook reloads the lowest-validation-loss weights, verifies the loss and target alignment, then reports validation MAE and RMSE in kW and MSE in kW². Notebook 03 uses `checkpoints/MT_331_rnn_<preset>_<seed>_L<length>_H<longest>.pt`. Notebook 04 stores each model separately in `checkpoints/lstm_comparison/MT_331_<model>_<preset>_<seed>_L<length>_H<longest>.pt`. Both paths are under the repository root or Kaggle's writable working directory. Repeating the same configuration replaces that file. Keep checkpoints local and exclude them from published outputs.
 
 ## Run in GitHub Codespaces
 
 Install requirements with `.venv/bin/python -m pip install -r requirements.txt` from the repository root. Open the chosen notebook in VS Code, select the repository's `.venv` kernel and choose **Run All**. The first run downloads the raw ZIP (about 249 MiB) into Git-ignored `data/`. Later runs verify the cached ZIP and parse it in chunks.
 
-To execute the baseline notebook and save its outputs from the repository root, run the following command. Substitute `03_rnn_forecasting.ipynb` for the RNN smoke test or `01_exploratory_data_analysis.ipynb` for the EDA run.
+To execute the baseline notebook and save its outputs from the repository root, run the following command. Substitute `04_lstm_forecasting.ipynb` for the LSTM comparison, `03_rnn_forecasting.ipynb` for the RNN smoke test or `01_exploratory_data_analysis.ipynb` for the EDA run.
 
 ```sh
 .venv/bin/python - <<'PY'
@@ -33,11 +37,11 @@ nbformat.write(notebook, path)
 PY
 ```
 
-## Run the RNN smoke test in Kaggle Notebooks
+## Run the recurrent smoke tests in Kaggle Notebooks
 
-1. Import `03_rnn_forecasting.ipynb` and attach a single project copy as a private input. Preserve the `src/` directory with its Python files, including `__init__.py`, from the same revision. Exclude the virtual environment and data cache.
+1. Import `03_rnn_forecasting.ipynb` or `04_lstm_forecasting.ipynb` and attach a single project copy as a private input. Preserve the `src/` directory with its Python files, including `__init__.py`, from the same revision. Exclude the virtual environment and data cache.
 2. Use the Kaggle environment's PyTorch installation. The repository requirements pin a CPU wheel for Codespaces. The notebook selects CUDA when available and otherwise runs on CPU.
-3. Enable Internet for the checksum-verified UCI download and run all cells. The notebook discovers the package under `/kaggle/input` and caches the ZIP under `/kaggle/working/data`. Exclude the archive from any published outputs.
+3. Enable Internet for the checksum-verified UCI download and run all cells. The notebook discovers the package under `/kaggle/input` and caches the ZIP under `/kaggle/working/data`. Exclude the archive and weights from any published outputs.
 4. Check the training count and validation timestamps above. Device and package differences can affect numeric results. Only the Codespaces CPU run has been verified end to end.
 
 ## Run the EDA in Kaggle Notebooks

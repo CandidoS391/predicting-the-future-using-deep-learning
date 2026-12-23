@@ -32,6 +32,8 @@ This project is currently in its initial development phase. Additional documenta
 
 The [vanilla RNN notebook](notebooks/03_rnn_forecasting.ipynb) runs a small training and validation check on MT_331 with 4, 96 and 672 quarter-hour observations per window. It recomputes all three conventional baselines on the same validation timestamps as the RNNs. It plots training and validation losses and reloads the epoch with the lowest validation MSE. Full training and RNN test evaluation remain pending.
 
+The [LSTM comparison](notebooks/04_lstm_forecasting.ipynb) runs both recurrent architectures from scratch with the same histories, training settings and validation timestamps. It reports parameter counts and compares the restored models against the conventional baselines. Smoke runs check execution and alignment. Full training and LSTM test evaluation remain pending.
+
 ## Repository Structure
 
 ```text
@@ -47,6 +49,7 @@ The [vanilla RNN notebook](notebooks/03_rnn_forecasting.ipynb) runs a small trai
 │   ├── 01_exploratory_data_analysis.ipynb
 │   ├── 02_baseline_forecasting.ipynb
 │   ├── 03_rnn_forecasting.ipynb
+│   ├── 04_lstm_forecasting.ipynb
 │   └── README.md
 ├── report/
 │   └── README.md
@@ -57,6 +60,7 @@ The [vanilla RNN notebook](notebooks/03_rnn_forecasting.ipynb) runs a small trai
 │   ├── data_loader.py
 │   ├── dataset.py
 │   ├── evaluation.py
+│   ├── lstm.py
 │   ├── preprocessing.py
 │   ├── rnn.py
 │   └── training.py
@@ -66,14 +70,15 @@ The [vanilla RNN notebook](notebooks/03_rnn_forecasting.ipynb) runs a small trai
     ├── test_data_loader.py
     ├── test_dataset.py
     ├── test_evaluation.py
+    ├── test_lstm.py
     ├── test_preprocessing.py
     ├── test_rnn.py
     └── test_training.py
 ```
 
 - `.devcontainer/` configures the Python environment and VS Code extensions for Codespaces.
-- `src/` contains the UCI electricity loader, preprocessing utilities, forecasting baselines, error metrics and a PyTorch RNN pipeline. [Module documentation](src/README.md)
-- `tests/` covers retrieval, parsing, caching, preprocessing, forecasts, error metrics and RNN training and validation. [Testing instructions](tests/README.md)
+- `src/` contains the UCI electricity loader, preprocessing utilities, forecasting baselines, error metrics and a shared PyTorch pipeline for vanilla RNNs and LSTMs. [Module documentation](src/README.md)
+- `tests/` covers retrieval, parsing, caching, preprocessing, forecasts, error metrics and training and validation for both recurrent architectures. [Testing instructions](tests/README.md)
 - `notebooks/` contains an initial analysis of UCI electricity demand, candidate targets and input sequence lengths. It also includes a [one-step baseline comparison for MT_331](notebooks/02_baseline_forecasting.ipynb). [Notebook instructions](notebooks/README.md)
 
 ## Development Workflow

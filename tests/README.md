@@ -6,7 +6,7 @@ Use pytest to check the behavior of reusable modules in `src/`. `test_preprocess
 
 `test_baselines.py` checks next-step alignment, daily and custom lags, trailing averages, feature axes and invalid histories. `test_evaluation.py` checks hand-calculated errors, unsigned inputs, perfect predictions and rejection of mismatched shapes and nonfinite values. Alignment cases cover unequal histories, repeated lengths, invalid timestamps and partitions with at most one eligible target.
 
-`test_dataset.py` compares lazy windows with `create_sequences` and checks storage sharing, boundaries and validation alignment across 4-, 96- and 672-slot histories and all three conventional baselines. `test_rnn.py` verifies the regression head, batch independence and tensor shapes. `test_training.py` checks CPU updates, validation without gradients, partial batches, invalid losses, epoch history, checkpoint restoration, tied validation losses and optional gradient clipping. These tests require PyTorch and use synthetic inputs.
+`test_dataset.py` compares lazy windows with `create_sequences` and checks storage sharing, boundaries and validation alignment across 4-, 96- and 672-slot histories and all three conventional baselines. `test_rnn.py` verifies the regression head, batch independence and tensor shapes. `test_lstm.py` checks architecture, parameter counts, output dimensions for all three histories, independent windows, stacked hidden states, gradient flow and checkpoint recovery. `test_training.py` checks CPU updates, validation without gradients, partial batches, invalid losses, epoch history, checkpoint restoration, tied validation losses and optional gradient clipping. These tests require PyTorch and use synthetic inputs.
 
 Run the suite from the repository root using the project virtual environment.
 
@@ -25,6 +25,7 @@ From the repository root, choose one command to run all tests in a single file.
 .venv/bin/python -m pytest tests/test_evaluation.py
 .venv/bin/python -m pytest tests/test_dataset.py
 .venv/bin/python -m pytest tests/test_rnn.py
+.venv/bin/python -m pytest tests/test_lstm.py
 .venv/bin/python -m pytest tests/test_training.py
 ```
 

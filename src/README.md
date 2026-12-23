@@ -79,10 +79,11 @@ Call `aligned_window_indices(validation_index, history_lengths)` from `src.evalu
 
 For N observations, maximum history H and model history L, sample i predicts observation i + L. Use `rows[L]` from the returned dictionary to select samples starting at H − L and ending at N − L − 1. This gives every model the same N − H targets, including the final reading. Apply these ranges to stride-one windows from the same partition before validation, using `Subset(dataset, rows[L])` for lazy windows or `windows[rows[L]]` for NumPy arrays. The first H observations remain available as input history.
 
-## Train and validate a vanilla RNN
+## Train and validate a vanilla RNN or LSTM
 
 - `dataset.SlidingWindowDataset(data, sequence_length)` accepts one scaled partition of shape `(N,)` or `(N, F)`. It stores a single float32 tensor and returns views of shape `(L, F)` and `(F,)` for each of the `N - L` examples. Treat the views as read-only. Storage for the dataset scales with `N × F`. A DataLoader assembles only the current batch of windows.
 - `rnn.VanillaRNN` accepts `(batch, L, input_size)`. Configure `hidden_size`, `num_layers` and `nonlinearity` for the recurrent layers. Each window starts with zero hidden state. A linear layer maps the last layer's final state to `(batch, output_size)`. Set both feature counts to F when predicting every input feature.
+- `lstm.LSTM(input_size=1, hidden_size=32, num_layers=1, output_size=1)` accepts the same batch-first windows. Each window starts with zero hidden and cell states. The linear head maps the top layer's final hidden state to `(batch, output_size)`. Both architectures work with the same data loaders, optimizer and training functions.
 - `training.train_one_epoch(model, loader, optimizer, max_grad_norm=None)` returns the mean squared error across all target elements, including the last partial batch. Move the model to the desired device before constructing the optimizer.
 - `training.validate(model, loader)` switches to evaluation mode and disables gradients. It returns MSE and two CPU tensors containing predictions and targets in loader order. Keep validation ordered with `shuffle=False` and `drop_last=False`.
 
@@ -103,6 +104,8 @@ loss, predictions, targets = validate(model, val_loader)
 Each history row records `epoch` (starting at 1), `train_loss` and `val_loss`. Training MSE reflects updates throughout the epoch. Validation MSE uses the weights at epoch end. A strictly lower validation loss replaces the checkpoint, retaining the earliest tie. Each new run starts its own comparison and overwrites the specified file on the first epoch. The checkpoint contains model weights and the selected history row. It omits optimizer state. Load it into a matching model for evaluation. The helper returns the selected row.
 
 The [RNN notebook](../notebooks/03_rnn_forecasting.ipynb) fits the existing normalizer on training data, constructs separate training and validation datasets, and restores predictions to kW before scoring. The training loss is in standardized units.
+
+The [LSTM notebook](../notebooks/04_lstm_forecasting.ipynb) uses one feature, one recurrent layer, 16 hidden units and one output for both models. PyTorch stores input and recurrent weight matrices and two bias vectors for each LSTM transformation. This gives `4 × 16 × (1 + 16 + 2) = 1,216` recurrent parameters for the LSTM and 304 for the vanilla RNN. The linear head adds 17 parameters to each. The counts are independent of sequence length.
 
 ## Run unit tests
 
