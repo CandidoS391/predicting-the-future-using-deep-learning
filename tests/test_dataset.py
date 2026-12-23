@@ -59,3 +59,27 @@ def test_invalid_length(length):
 def test_noninteger_length(length):
     with pytest.raises(TypeError):
         SlidingWindowDataset([1, 2, 3], length)
+
+
+def test_unequal_histories_share_baseline_targets():
+    """Check every lazy target and forecast against independent lag offsets."""
+    from src.baselines import moving_average, persistence, seasonal_persistence
+    from src.evaluation import aligned_window_indices
+
+    values = np.arange(680, dtype=np.float32)
+    lengths = (4, 96, 672)
+    targets, rows = aligned_window_indices(np.arange(len(values)), lengths)
+    windows, actual = create_sequences(values, 96)
+    windows = windows[rows[96]]
+    np.testing.assert_array_equal(actual[rows[96]], values[targets])
+    np.testing.assert_array_equal(persistence(windows), values[targets - 1])
+    np.testing.assert_array_equal(moving_average(windows, 2), values[targets] - 1.5)
+    np.testing.assert_array_equal(seasonal_persistence(windows), values[targets - 96])
+
+    for length in lengths:
+        dataset = SlidingWindowDataset(values, length)
+        for index, target in zip(rows[length], targets, strict=True):
+            history, observed = dataset[index]
+            assert history[0].item() == values[target - length]
+            assert history[-1].item() == values[target - 1]
+            assert observed.item() == values[target]
