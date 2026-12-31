@@ -1,5 +1,7 @@
 # Predicting the Future Using Deep Learning
 
+[![License: MIT](https://img.shields.io/badge/Code-MIT-blue.svg)](LICENSE)
+
 ## Overview
 
 This project explores the application of deep learning to time-series forecasting and sequential data modeling. The primary focus is on recurrent neural networks (RNNs) and long short-term memory networks (LSTMs), investigating their ability to learn temporal dependencies and predict future observations from historical data; in this case using the UCI 2011-2014 Electricity Load Diagrams dataset, we attempt to forecast future electricity consumption with observations made in the dataset, as well as through recurrent neural network (RNN) and long short-term memory netowrk (LSTM) architecture.
@@ -88,6 +90,14 @@ Develop reusable Python modules in GitHub Codespaces, verify them with pytest, a
 # Authorship
 This project is created by Candido Seneriches IV with the help of Codex
 - [LinkedIn](https://www.linkedin.com/feed/)
+
+### License
+
+This project's source code is licensed under the MIT License.
+See [LICENSE](LICENSE) for details.
+
+Third-party datasets and dependencies remain subject to their
+respective licensing terms.
 
 ## References
 
