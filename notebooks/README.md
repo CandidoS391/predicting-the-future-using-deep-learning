@@ -16,7 +16,32 @@ Set `sequence_lengths` to a subset of `(4, 96, 672)`. The longest selected histo
 
 Set `preset` in the configuration cell before running the notebook. Keep `"smoke"` for Codespaces. Its validation errors check the pipeline only. The optional `"full"` preset uses all available training windows for each history for 20 epochs with batches of 128 and is intended for a future Kaggle run. Neither loader shuffles. Seed 42 initializes Python, NumPy and PyTorch. The default learning rate is 0.001 and the global gradient norm limit is 1.0. Set `max_grad_norm = None` to disable clipping.
 
-Both curves show standardized MSE. The notebook reloads the lowest-validation-loss weights, verifies the loss and target alignment, then reports validation MAE and RMSE in kW and MSE in kW². Notebook 03 uses `checkpoints/MT_331_rnn_<preset>_<seed>_L<length>_H<longest>.pt`. Notebook 04 stores each model separately in `checkpoints/lstm_comparison/MT_331_<model>_<preset>_<seed>_L<length>_H<longest>.pt`. Both paths are under the repository root or Kaggle's writable working directory. Repeating the same configuration replaces that file. Keep checkpoints local and exclude them from published outputs.
+The following settings in the configuration cell apply to both presets and both architectures. They default to a fixed epoch budget, constant learning rate and explicit checkpoint loading.
+
+| Setting | Default | Effect |
+|---|---|---|
+| `patience` | `None` | Set a positive number of consecutive epochs without sufficient improvement to stop early. |
+| `min_delta` | `0.0` | Require a larger absolute drop in validation MSE since the last patience reset. |
+| `schedule` | `None` | Choose `"plateau"` for ReduceLROnPlateau or `"cosine"` for CosineAnnealingLR. Adjust the corresponding entry in `schedules` to tune its options. |
+| `restore_best` | `False` | Set to `True` for automatic restoration in `fit`. Otherwise the notebook loads the checkpoint explicitly before scoring. |
+
+The plateau scheduler halves the rate after two consecutive unimproved epochs under its own threshold. Allow enough early stopping patience for the new rate to take effect. Cosine scheduling uses the configured epoch budget as `T_max`. Learning rate plots show rates actually used, grouping identical curves. The summary reports completed epochs and the earliest epoch with the lowest validation loss. Early stopping may give models different update counts.
+
+Training and validation loss curves show standardized MSE. The notebook reloads the lowest-validation-loss weights, verifies the loss and target alignment, then reports validation MAE and RMSE in kW and MSE in kW².
+
+## Experiment outputs
+
+Set `output_dir` in either recurrent notebook. The default is `runs/` at the repository root or `/kaggle/working/runs/` on Kaggle. Each model and history gets a fresh `forecast-run-<UTC timestamp>-<UUID>/` directory. Notebook 03 produces three runs with the default settings and notebook 04 produces six. Use the IDs printed by the training cell to find the corresponding directories. Repeating an experiment preserves earlier runs.
+
+| File | Contents |
+|---|---|
+| `config.json` | Initial model and optimizer settings, scheduler options, seeds, training window count, dataset and client, training scaler parameters, inclusive split boundaries, validation interval, Git state and environment versions |
+| `history.csv` | One row per completed epoch with training and validation MSE in standardized units and the learning rate used |
+| `best.pt` | Weights and epoch metadata for the earliest minimum validation loss |
+| `predictions.csv` | Ordered validation interval ends, actual kW and predicted kW from the selected model |
+| `summary.json` | Completed and selected epochs, duration of `fit` in seconds, validation loss, MAE and RMSE in kW and MSE in kW² |
+
+The split metadata describes the test interval using timestamp labels only. The forecasts and metrics cover validation only. A valid summary is written last. Interrupted runs can be incomplete and cannot be resumed. The [logging API](../src/README.md#record-a-forecasting-experiment) includes Git fallback behavior. Keep these records local, including on Kaggle where Git ignore rules do not control published outputs.
 
 ## Run in GitHub Codespaces
 
@@ -41,7 +66,7 @@ PY
 
 1. Import `03_rnn_forecasting.ipynb` or `04_lstm_forecasting.ipynb` and attach a single project copy as a private input. Preserve the `src/` directory with its Python files, including `__init__.py`, from the same revision. Exclude the virtual environment and data cache.
 2. Use the Kaggle environment's PyTorch installation. The repository requirements pin a CPU wheel for Codespaces. The notebook selects CUDA when available and otherwise runs on CPU.
-3. Enable Internet for the checksum-verified UCI download and run all cells. The notebook discovers the package under `/kaggle/input` and caches the ZIP under `/kaggle/working/data`. Exclude the archive and weights from any published outputs.
+3. Enable Internet for the checksum-verified UCI download and run all cells. The notebook discovers the package under `/kaggle/input` and caches the ZIP under `/kaggle/working/data`. Exclude the archive and experiment directories from published outputs.
 4. Check the training count and validation timestamps above. Device and package differences can affect numeric results. Only the Codespaces CPU run has been verified end to end.
 
 ## Run the EDA in Kaggle Notebooks
