@@ -229,3 +229,7 @@ checkpoints/
 *.ckpt
 *.pt
 *.pth
+
+# Local forecasting experiment records, including custom output roots
+/runs/
+forecast-run-*/

@@ -36,6 +36,10 @@ The [vanilla RNN notebook](notebooks/03_rnn_forecasting.ipynb) runs a small trai
 
 The [LSTM comparison](notebooks/04_lstm_forecasting.ipynb) runs both recurrent architectures from scratch with the same histories, training settings and validation timestamps. It reports parameter counts and compares the restored models against the conventional baselines. Smoke runs check execution and alignment. Full training and LSTM test evaluation remain pending.
 
+Both recurrent notebooks report completed and selected epochs and plot the learning rate alongside the loss history. [Early stopping and learning rate schedules](notebooks/README.md#shared-recurrent-experiment-settings) are opt-in. The default runs keep the fixed epoch budget and constant learning rate.
+
+Each recurrent fit creates a [local experiment record](notebooks/README.md#experiment-outputs) in a unique Git-ignored directory. It includes the initial settings, per-epoch losses and rates, selected weights, timestamped validation predictions and metrics.
+
 ## Repository Structure
 
 ```text
@@ -62,6 +66,7 @@ The [LSTM comparison](notebooks/04_lstm_forecasting.ipynb) runs both recurrent a
 │   ├── data_loader.py
 │   ├── dataset.py
 │   ├── evaluation.py
+│   ├── experiment.py
 │   ├── lstm.py
 │   ├── preprocessing.py
 │   ├── rnn.py
@@ -72,6 +77,7 @@ The [LSTM comparison](notebooks/04_lstm_forecasting.ipynb) runs both recurrent a
     ├── test_data_loader.py
     ├── test_dataset.py
     ├── test_evaluation.py
+    ├── test_experiment.py
     ├── test_lstm.py
     ├── test_preprocessing.py
     ├── test_rnn.py
