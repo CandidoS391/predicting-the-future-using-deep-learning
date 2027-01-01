@@ -236,3 +236,17 @@ def test_normalizer_rejects_feature_count_mismatches(method):
         normalizer.transform([1, 2])
     with pytest.raises(ValueError, match="same feature count"):
         normalizer.inverse_transform([[1, 2, 3]])
+
+
+@pytest.mark.parametrize("method", ["minmax", "standard"])
+def test_export_normalization_parameters(method):
+    normalizer = TimeSeriesNormalizer([[2, 3], [2, 7]], method)
+    values = np.array([[3, 8]])
+    params = normalizer.parameters()
+    if method == "standard":
+        scaled = (values - params["mean"]) / params["scale"]
+    else:
+        scaled = values * params["scale"] + params["offset"]
+    np.testing.assert_allclose(scaled, normalizer.transform(values))
+    params["scale"][0] = 0
+    assert normalizer.parameters()["scale"][0] == 1
