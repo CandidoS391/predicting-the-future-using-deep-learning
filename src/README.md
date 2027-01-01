@@ -101,11 +101,59 @@ selected = load_best_checkpoint(model, path)
 loss, predictions, targets = validate(model, val_loader)
 ```
 
-Each history row records `epoch` (starting at 1), `train_loss` and `val_loss`. Training MSE reflects updates throughout the epoch. Validation MSE uses the weights at epoch end. A strictly lower validation loss replaces the checkpoint, retaining the earliest tie. Each new run starts its own comparison and overwrites the specified file on the first epoch. The checkpoint contains model weights and the selected history row. It omits optimizer state. Load it into a matching model for evaluation. The helper returns the selected row.
+Each history row records `epoch` (starting at 1), `train_loss`, `val_loss` and `learning_rate`. This is the first optimizer group's rate at the start of the epoch. For multiple groups, `learning_rates` also contains all rates in group order. Training MSE reflects updates throughout the epoch. Validation MSE uses the weights at epoch end. A strictly lower validation loss replaces the checkpoint, retaining the earliest tie. Each new run starts its own comparison and overwrites the specified file on the first epoch. The checkpoint contains model weights and the selected history row. It omits optimizer state. Load it into a matching model for evaluation. The helper returns the selected row.
+
+### Optional training controls
+
+By default `fit` runs the entire epoch budget at the optimizer's set rate and leaves the final weights in memory. The existing manual checkpoint load above still works.
+
+- `patience=None` disables early stopping. A positive integer stops training after that many consecutive epochs without a decrease greater than `min_delta` (default 0) in standardized validation MSE. The first epoch sets the reference. Smaller decreases accumulate against this reference until the threshold is exceeded. Checkpoint selection always uses the actual minimum.
+- `scheduler=None` disables scheduling. Pass a fresh PyTorch scheduler bound to the training optimizer for each run. After validation, `ReduceLROnPlateau` receives validation MSE in minimum mode and `CosineAnnealingLR` advances one step. Changes apply to the next epoch. Plateau patience and early stopping patience are independent.
+- `restore_best=True` reloads the selected weights into the model in evaluation mode after either early stopping or normal completion. The optimizer and scheduler remain at their final states. Use `len(history)` for completed epochs and `min(history, key=lambda row: row["val_loss"])["epoch"]` for the selected epoch.
+
+For example, to enable a plateau schedule with enough patience to observe a reduced rate, use a fresh model and optimizer.
+
+```python
+from torch.optim.lr_scheduler import ReduceLROnPlateau
+
+scheduler = ReduceLROnPlateau(optimizer, mode="min", factor=0.5, patience=1)
+history = fit(
+    model, train_loader, val_loader, optimizer, epochs=10,
+    checkpoint_path="checkpoints/plateau_example.pt", max_grad_norm=1.0,
+    patience=4, min_delta=0.001, scheduler=scheduler, restore_best=True,
+)
+```
 
 The [RNN notebook](../notebooks/03_rnn_forecasting.ipynb) fits the existing normalizer on training data, constructs separate training and validation datasets, and restores predictions to kW before scoring. The training loss is in standardized units.
 
 The [LSTM notebook](../notebooks/04_lstm_forecasting.ipynb) uses one feature, one recurrent layer, 16 hidden units and one output for both models. PyTorch stores input and recurrent weight matrices and two bias vectors for each LSTM transformation. This gives `4 × 16 × (1 + 16 + 2) = 1,216` recurrent parameters for the LSTM and 304 for the vanilla RNN. The linear head adds 17 parameters to each. The counts are independent of sequence length.
+
+## Record a forecasting experiment
+
+Create one `experiment.ExperimentLogger` per fit, before the first optimizer step. Supply the actual model, optimizer, scheduler, hyperparameters and aligned validation index. `electricity_metadata(client, timestamps, train_size, validation_size, normalizer)` takes the full interval-end index, partition **row counts** and a training-fitted normalizer. Its `parameters()` method exports a copy of the fitted transform. Standard scaling uses the recorded mean and divisor. Min-max scaling uses `x * scale + offset`.
+
+The recurrent notebooks use the following sequence with their configured inputs.
+
+```python
+from time import perf_counter
+from src.experiment import ExperimentLogger
+from src.training import fit, load_best_checkpoint
+
+run = ExperimentLogger(
+    output_dir, model=model, optimizer=optimizer, scheduler=scheduler,
+    config=hyperparameters, dataset=dataset, validation_index=actual.index,
+)
+started = perf_counter()
+history = fit(model, train_loader, val_loader, optimizer, scheduler=scheduler,
+              checkpoint_path=run.checkpoint_path, **fit_options)
+seconds = perf_counter() - started
+if not fit_options.get("restore_best"):
+    load_best_checkpoint(model, run.checkpoint_path)
+```
+
+After inference and inverse scaling, call `run.finish(history, actual, forecast, training_seconds=seconds)`. Supply two kW Series in the exact validation timestamp order. The logger checks that the checkpoint identifies the minimum-loss epoch, computes errors from the supplied Series and returns the summary. See the [artifact list](../notebooks/README.md#experiment-outputs).
+
+The logger creates the directory exclusively and refuses to replace existing exports. Only pass its checkpoint path to that run's fit. Git metadata records the checked-out commit and working tree status. A dirty tree may include changes absent from that commit. Without a checkout or Git executable, the commit can be null and the status unknown. No optimizer or scheduler state is saved for resumption.
 
 ## Run unit tests
 

@@ -175,3 +175,19 @@ class TimeSeriesNormalizer:
         """
         matrix, shape = self._prepare_transform(data)
         return self._scaler.inverse_transform(matrix).reshape(shape)
+
+    def parameters(self):
+        """Return a serializable copy of the fitted feature-wise transform."""
+        if isinstance(self._scaler, StandardScaler):
+            return {
+                "method": "standard",
+                "mean": self._scaler.mean_.tolist(),
+                "scale": self._scaler.scale_.tolist(),
+            }
+        return {
+            "method": "minmax",
+            "data_min": self._scaler.data_min_.tolist(),
+            "data_max": self._scaler.data_max_.tolist(),
+            "scale": self._scaler.scale_.tolist(),
+            "offset": self._scaler.min_.tolist(),
+        }
